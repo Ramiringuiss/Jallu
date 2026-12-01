@@ -63,15 +63,31 @@ class ServidorWebTest {
         assertTrue(resp.body().contains("JALLU"));
         assertTrue(resp.body().contains("leaflet"));
         assertTrue(resp.body().contains("btn-actualizar"));
+        assertTrue(resp.body().contains("input-buscar-depto"));
 
         HttpResponse<String> css = get("/styles.css");
         assertEquals(200, css.statusCode());
         assertTrue(css.body().contains(".mapa-peru"));
+        assertTrue(css.body().contains(".spinner"));
 
         HttpResponse<String> js = get("/app.js");
         assertEquals(200, js.statusCode());
         assertTrue(js.body().contains("navigator.geolocation.getCurrentPosition"));
         assertTrue(js.body().contains("/api/actualizar"));
+        assertTrue(js.body().contains("/api/estado"));
+        assertTrue(js.body().contains("Ver datos técnicos (SENAMHI / Climatología)"));
+    }
+
+    @Test
+    void testEndpointEstadoInicial() throws Exception {
+        HttpResponse<String> resp = get("/api/estado");
+        assertEquals(200, resp.statusCode());
+        JsonNode json = MAPPER.readTree(resp.body());
+        assertTrue(json.has("actualizando"));
+        assertTrue(json.has("ultimaActualizacion"));
+        assertTrue(json.has("usandoEjemplo"));
+        assertFalse(json.get("actualizando").asBoolean());
+        assertTrue(json.get("usandoEjemplo").asBoolean());
     }
 
     @Test
@@ -129,7 +145,7 @@ class ServidorWebTest {
     }
 
     @Test
-    void testEndpointActualizarExitoConClienteSimulado(@TempDir Path tempDir) throws Exception {
+    void testEndpointActualizarAsincronoExitoYCache10Minutos(@TempDir Path tempDir) throws Exception {
         String jsonEjemplo = Files.readString(
                 Path.of("src/test/resources/open_meteo_pronostico_ejemplo.json"),
                 StandardCharsets.UTF_8
@@ -159,12 +175,14 @@ class ServidorWebTest {
                     .POST(HttpRequest.BodyPublishers.noBody())
                     .build();
             HttpResponse<String> resp = http.send(postReq, HttpResponse.BodyHandlers.ofString());
-            assertEquals(200, resp.statusCode());
+            assertEquals(202, resp.statusCode());
 
-            JsonNode json = MAPPER.readTree(resp.body());
-            assertTrue(json.get("exito").asBoolean());
-            assertEquals("REALES", json.get("fuenteDatos").asText());
-            assertEquals(25 * 4, json.get("registrosDescargados").asInt());
+            JsonNode inicioJson = MAPPER.readTree(resp.body());
+            assertTrue(inicioJson.get("iniciado").asBoolean());
+
+            JsonNode estadoFinal = esperarFinActualizacion(urlBase);
+            assertFalse(estadoFinal.get("actualizando").asBoolean());
+            assertFalse(estadoFinal.get("usandoEjemplo").asBoolean());
             assertTrue(Files.exists(destinoClima));
 
             HttpRequest getAlertas = HttpRequest.newBuilder()
@@ -173,13 +191,18 @@ class ServidorWebTest {
                     .build();
             JsonNode alertasJson = MAPPER.readTree(http.send(getAlertas, HttpResponse.BodyHandlers.ofString()).body());
             assertEquals("REALES", alertasJson.get("fuenteDatos").asText());
+
+            // Segunda llamada antes de 10 minutos responde inmediato 200 sin relanzar descarga
+            HttpResponse<String> respReciente = http.send(postReq, HttpResponse.BodyHandlers.ofString());
+            assertEquals(200, respReciente.statusCode());
+            assertFalse(MAPPER.readTree(respReciente.body()).get("iniciado").asBoolean());
         } finally {
             srvApp.stop();
         }
     }
 
     @Test
-    void testEndpointActualizarErrorRed(@TempDir Path tempDir) throws Exception {
+    void testEndpointActualizarErrorRedMantieneDatosValidos(@TempDir Path tempDir) throws Exception {
         ClienteHttp clienteFallido = url -> {
             throw new IOException("sin conexión de prueba");
         };
@@ -198,19 +221,37 @@ class ServidorWebTest {
         Javalin srvApp = srv.crearAplicacion();
         srvApp.start(0);
         try {
+            String urlBase = "http://localhost:" + srvApp.port();
             HttpRequest postReq = HttpRequest.newBuilder()
-                    .uri(URI.create("http://localhost:" + srvApp.port() + "/api/actualizar"))
+                    .uri(URI.create(urlBase + "/api/actualizar"))
                     .POST(HttpRequest.BodyPublishers.noBody())
                     .build();
             HttpResponse<String> resp = http.send(postReq, HttpResponse.BodyHandlers.ofString());
-            assertEquals(502, resp.statusCode());
+            assertEquals(202, resp.statusCode());
 
-            JsonNode json = MAPPER.readTree(resp.body());
-            assertFalse(json.get("exito").asBoolean());
-            assertTrue(json.get("error").asText().contains("Open-Meteo"));
+            JsonNode estadoFinal = esperarFinActualizacion(urlBase);
+            assertFalse(estadoFinal.get("actualizando").asBoolean());
+            assertTrue(estadoFinal.get("usandoEjemplo").asBoolean());
+            assertTrue(estadoFinal.get("ultimoError").asText().contains("Open-Meteo"));
         } finally {
             srvApp.stop();
         }
+    }
+
+    private JsonNode esperarFinActualizacion(String urlBase) throws Exception {
+        HttpRequest getEstado = HttpRequest.newBuilder()
+                .uri(URI.create(urlBase + "/api/estado"))
+                .GET()
+                .build();
+        for (int i = 0; i < 100; i++) {
+            JsonNode json = MAPPER.readTree(http.send(getEstado, HttpResponse.BodyHandlers.ofString()).body());
+            if (!json.get("actualizando").asBoolean()) {
+                return json;
+            }
+            Thread.sleep(20);
+        }
+        fail("La actualización en segundo plano no finalizó a tiempo.");
+        return null;
     }
 
     private static HttpResponse<String> get(String path) throws Exception {

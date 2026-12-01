@@ -47,6 +47,18 @@ body {
     display: none !important;
 }
 
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
 /* Barra superior */
 .topbar {
     width: 100%;
@@ -64,12 +76,12 @@ body {
 
 .topbar-brand {
     min-width: 0;
-    flex: 1 1 260px;
+    flex: 1 1 250px;
 }
 
 .topbar-brand h1 {
     margin: 0;
-    font-size: 1.15rem;
+    font-size: 1.12rem;
     font-weight: 700;
     letter-spacing: -0.01em;
 }
@@ -78,13 +90,25 @@ body {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.55rem;
 }
 
 .topbar-subtitle {
     margin: 0.2rem 0 0;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     color: #cbd5e1;
+}
+
+.estado-sync {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    color: #bae6fd;
+    background: rgba(14, 165, 233, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 999px;
+    padding: 0.18rem 0.6rem;
 }
 
 .topbar-actions {
@@ -92,9 +116,93 @@ body {
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    gap: 0.65rem;
+    gap: 0.6rem;
     max-width: 100%;
     min-width: 0;
+}
+
+/* Buscador rápido */
+.buscador-wrap {
+    position: relative;
+    flex: 1 1 190px;
+    max-width: 240px;
+    min-width: 160px;
+}
+
+.buscador-campo {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.buscador-icono {
+    position: absolute;
+    left: 0.65rem;
+    width: 14px;
+    height: 14px;
+    color: #94a3b8;
+    pointer-events: none;
+}
+
+.buscador-input {
+    width: 100%;
+    padding: 0.45rem 0.75rem 0.45rem 2rem;
+    border-radius: 999px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.buscador-input::placeholder {
+    color: #94a3b8;
+}
+
+.buscador-input:focus {
+    border-color: #38bdf8;
+    background: #0f172a;
+}
+
+.sugerencias-lista {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    list-style: none;
+    margin: 0;
+    padding: 0.25rem;
+    background: #ffffff;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.sugerencia-btn {
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 0.45rem 0.6rem;
+    border-radius: 7px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--text);
+}
+
+.sugerencia-btn:hover,
+.sugerencia-btn:focus {
+    background: #f0f9ff;
+    outline: none;
 }
 
 .topbar-botones {
@@ -169,7 +277,7 @@ body {
     border: none;
     color: #ffffff;
     font-weight: 700;
-    font-size: 0.86rem;
+    font-size: 0.85rem;
     padding: 0.5rem 0.9rem;
     border-radius: 999px;
     cursor: pointer;
@@ -204,12 +312,6 @@ body {
     }
 }
 
-.banner-contenido {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-}
-
 .btn-actualizar {
     background: #0f766e;
     box-shadow: 0 2px 6px rgba(15, 118, 110, 0.35);
@@ -238,14 +340,20 @@ body {
 
 /* Banner de avisos / errores */
 .banner-aviso {
-    padding: 0.65rem 1.25rem;
-    font-size: 0.88rem;
+    padding: 0.6rem 1.25rem;
+    font-size: 0.86rem;
     font-weight: 500;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
     border-bottom: 1px solid var(--border);
+}
+
+.banner-contenido {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
 }
 
 .banner-info {
@@ -315,7 +423,7 @@ body {
 
 .leyenda-mapa h2 {
     margin: 0 0 0.4rem;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     text-transform: uppercase;
     letter-spacing: 0.03em;
     color: var(--text-muted);
@@ -382,7 +490,7 @@ body {
 }
 
 .lista-alertas-activas h3 {
-    font-size: 0.92rem;
+    font-size: 0.88rem;
     margin: 0 0 0.65rem;
     color: var(--text-muted);
     text-transform: uppercase;
@@ -420,12 +528,12 @@ body {
     color: var(--text-muted);
 }
 
-/* Detalle departamento */
+/* Detalle ciudadano */
 .detalle-header {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
-    margin-bottom: 0.9rem;
+    gap: 0.3rem;
+    margin-bottom: 0.85rem;
 }
 
 .detalle-titulo-fila {
@@ -438,13 +546,13 @@ body {
 
 .detalle-header h2 {
     margin: 0;
-    font-size: 1.4rem;
+    font-size: 1.38rem;
 }
 
 .detalle-subtitulo {
     margin: 0;
     color: var(--text-muted);
-    font-size: 0.86rem;
+    font-size: 0.85rem;
 }
 
 .badge-distancia {
@@ -457,29 +565,32 @@ body {
     padding: 0.35rem 0.65rem;
     font-size: 0.82rem;
     font-weight: 600;
-    margin-bottom: 0.65rem;
+    margin-bottom: 0.35rem;
 }
 
 .nivel-banner {
     border-radius: var(--radius);
-    padding: 0.85rem 1rem;
-    margin-bottom: 1rem;
+    padding: 0.9rem 1rem;
+    margin-bottom: 0.9rem;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    font-weight: 700;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.nivel-banner-titulo {
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.nivel-banner-desc {
+    font-size: 0.86rem;
+    opacity: 0.95;
 }
 
 .nivel-banner-critico { background: var(--color-critico); color: #ffffff; }
 .nivel-banner-alto { background: var(--color-alto); color: #ffffff; }
 .nivel-banner-medio { background: var(--color-medio); color: #1e293b; }
 .nivel-banner-bajo { background: var(--color-bajo); color: #ffffff; }
-
-.nivel-indice {
-    font-size: 0.92rem;
-    opacity: 0.95;
-}
 
 .aviso-senamhi-box {
     background: #fff7ed;
@@ -492,52 +603,19 @@ body {
     margin-bottom: 0.9rem;
 }
 
-.metricas-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.65rem;
-    margin-bottom: 1rem;
-}
-
-.metrica-card {
-    background: var(--surface-muted);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 0.65rem 0.8rem;
-}
-
-.metrica-label {
-    font-size: 0.76rem;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
-}
-
-.metrica-valor {
-    font-size: 1.12rem;
-    font-weight: 700;
-    margin-top: 0.15rem;
-}
-
-.metrica-extra {
-    font-size: 0.78rem;
-    color: var(--text-muted);
-    margin-top: 0.1rem;
-}
-
 .bloque-info {
     background: var(--surface-muted);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 0.85rem 0.9rem;
-    margin-bottom: 0.9rem;
+    padding: 0.85rem 0.95rem;
+    margin-bottom: 0.85rem;
     min-width: 0;
     max-width: 100%;
 }
 
 .bloque-info h3 {
     margin: 0 0 0.45rem;
-    font-size: 0.92rem;
+    font-size: 0.94rem;
     color: var(--text);
 }
 
@@ -547,30 +625,139 @@ body {
     color: var(--text-muted);
 }
 
+.acciones-lista {
+    margin: 0;
+    padding-left: 1.15rem;
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.87rem;
+    color: var(--text);
+}
+
+/* Tarjetas próximos 5 días con barras de intensidad */
+.tarjetas-5dias {
+    display: grid;
+    gap: 0.55rem;
+}
+
+.dia-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.65rem 0.75rem;
+    display: grid;
+    gap: 0.4rem;
+}
+
+.dia-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.dia-fecha {
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--text);
+}
+
+.dia-barra-track {
+    width: 100%;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.dia-barra-fill {
+    height: 100%;
+    border-radius: 999px;
+    min-width: 4%;
+    transition: width 0.25s ease;
+}
+
+.barra-critico { background: var(--color-critico); }
+.barra-alto { background: var(--color-alto); }
+.barra-medio { background: var(--color-medio); }
+.barra-bajo { background: var(--color-bajo); }
+
+.dia-metricas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.35rem 0.75rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.dia-metricas strong {
+    color: var(--text);
+}
+
+/* Bloque técnico colapsable */
+.bloque-tecnico {
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 0.9rem;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.bloque-tecnico summary {
+    padding: 0.8rem 0.95rem;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--text);
+    cursor: pointer;
+    user-select: none;
+}
+
+.bloque-tecnico summary:hover {
+    color: var(--accent-hover);
+}
+
+.bloque-tecnico-contenido {
+    padding: 0 0.95rem 0.95rem;
+    border-top: 1px solid var(--border);
+    display: grid;
+    gap: 0.85rem;
+}
+
+.tecnico-subbloque h4 {
+    margin: 0.75rem 0 0.35rem;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--text-muted);
+}
+
 .clim-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.4rem 0.8rem;
-    font-size: 0.84rem;
+    font-size: 0.83rem;
 }
 
 .tabla-scroll {
     width: 100%;
     max-width: 100%;
     overflow-x: auto;
-    margin-top: 0.45rem;
+    margin-top: 0.35rem;
 }
 
 .tabla-pronostico {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.78rem;
+    font-size: 0.77rem;
     font-variant-numeric: tabular-nums;
 }
 
 .tabla-pronostico th,
 .tabla-pronostico td {
-    padding: 0.38rem 0.25rem;
+    padding: 0.35rem 0.25rem;
     text-align: left;
     border-bottom: 1px solid var(--border);
 }
@@ -578,9 +765,8 @@ body {
 .tabla-pronostico th {
     color: var(--text-muted);
     font-weight: 600;
-    font-size: 0.73rem;
+    font-size: 0.72rem;
     white-space: normal;
-    line-height: 1.2;
 }
 
 .tabla-pronostico td {
@@ -628,6 +814,11 @@ body {
         justify-content: flex-start;
     }
 
+    .buscador-wrap {
+        max-width: 100%;
+        flex: 1 1 100%;
+    }
+
     .topbar-botones {
         width: 100%;
     }
@@ -641,5 +832,9 @@ body {
 
     .panel-detalle {
         padding: 1rem 0.9rem 1.5rem;
+    }
+
+    .clim-grid {
+        grid-template-columns: 1fr;
     }
 }

@@ -30,6 +30,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -38,6 +40,10 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Capa web REST basada en Javalin 6 para exponer los datos, alertas y pronósticos
@@ -48,6 +54,8 @@ public class ServidorWeb {
     public static final int PUERTO_DEFECTO = 7070;
     private static final double RADIO_TIERRA_KM = 6371.0;
     private static final long JETTY_IDLE_TIMEOUT_MS = 180_000L;
+    private static final long MINUTOS_CACHE_FRESCO = 10L;
+    private static final long INTERVALO_ACTUALIZACION_MINUTOS = 60L;
     private static final DateTimeFormatter FORMATO_ACTUALIZACION =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
@@ -60,7 +68,13 @@ public class ServidorWeb {
     private final long pausaDescargaMs;
     private final long esperaBaseReintentoMs;
     private final int maxReintentos;
-    private final Object lockActualizacion = new Object();
+
+    private final Object sistemaLock = new Object();
+    private final AtomicBoolean actualizando = new AtomicBoolean(false);
+    private final ScheduledExecutorService scheduler;
+    private volatile Instant ultimaActualizacionExitosaInstant;
+    private volatile String ultimaActualizacionTexto;
+    private volatile String ultimoErrorActualizacion;
 
     public ServidorWeb() {
         this(
@@ -110,13 +124,49 @@ public class ServidorWeb {
         this.pausaDescargaMs = Math.max(0L, pausaDescargaMs);
         this.esperaBaseReintentoMs = Math.max(0L, esperaBaseReintentoMs);
         this.maxReintentos = Math.max(1, maxReintentos);
+        this.ultimaActualizacionTexto = sistema.getConfiguracionRiesgo().getUltimaActualizacionReales();
+        this.scheduler = Executors.newSingleThreadScheduledExecutor(runnable -> {
+            Thread hilo = new Thread(runnable, "jallu-openmeteo-cache");
+            hilo.setDaemon(true);
+            return hilo;
+        });
     }
 
     public static void main(String[] args) {
         int puerto = resolverPuerto(System.getenv("PORT"));
         ServidorWeb servidor = new ServidorWeb();
+        servidor.cargarCacheRealSiExiste();
         Javalin app = servidor.crearAplicacion();
+        servidor.iniciarActualizacionProgramada();
         app.start(puerto);
+    }
+
+    /**
+     * Si ya existen archivos CSV reales guardados en disco (p. ej. tras un reinicio en Render),
+     * los carga de inmediato en memoria sin esperar a la descarga en segundo plano.
+     */
+    public void cargarCacheRealSiExiste() {
+        synchronized (sistemaLock) {
+            if (sistema.existenCsvRealesGuardados()) {
+                sistema.cambiarFuenteDatos(FuenteDatos.REALES);
+                this.ultimaActualizacionTexto = sistema.getConfiguracionRiesgo().getUltimaActualizacionReales();
+            }
+        }
+    }
+
+    /**
+     * Inicia la actualización en segundo plano al arrancar el servidor y cada 60 minutos.
+     */
+    public void iniciarActualizacionProgramada() {
+        scheduler.scheduleAtFixedRate(() -> {
+            if (actualizando.compareAndSet(false, true)) {
+                ejecutarActualizacionEnSegundoPlano();
+            }
+        }, 0L, INTERVALO_ACTUALIZACION_MINUTOS, TimeUnit.MINUTES);
+    }
+
+    public void detenerActualizacionProgramada() {
+        scheduler.shutdownNow();
     }
 
     static int resolverPuerto(String valorEnvPort) {
@@ -156,73 +206,134 @@ public class ServidorWeb {
         app.get("/api/alertas", this::manejarAlertas);
         app.get("/api/pronostico/{departamento}", this::manejarPronosticoDepartamento);
         app.get("/api/ubicacion", this::manejarUbicacion);
+        app.get("/api/estado", this::manejarEstado);
         app.post("/api/actualizar", this::manejarActualizarDatos);
+
+        app.events(event -> event.serverStopping(this::detenerActualizacionProgramada));
 
         return app;
     }
 
+    private void manejarEstado(Context ctx) {
+        ctx.json(construirEstadoRespuesta(null, null));
+    }
+
     private void manejarActualizarDatos(Context ctx) {
-        synchronized (lockActualizacion) {
+        if (actualizando.get()) {
+            ctx.status(HttpStatus.OK).json(construirEstadoRespuesta(
+                    false,
+                    "Ya hay una actualización en curso en segundo plano."
+            ));
+            return;
+        }
+        if (actualizadoHaceMenosDeDiezMinutos()) {
+            ctx.status(HttpStatus.OK).json(construirEstadoRespuesta(
+                    false,
+                    "Los datos reales se actualizaron recientemente (hace menos de 10 minutos)."
+            ));
+            return;
+        }
+        if (!actualizando.compareAndSet(false, true)) {
+            ctx.status(HttpStatus.OK).json(construirEstadoRespuesta(
+                    false,
+                    "Ya hay una actualización en curso en segundo plano."
+            ));
+            return;
+        }
+
+        scheduler.execute(this::ejecutarActualizacionEnSegundoPlano);
+        ctx.status(HttpStatus.ACCEPTED).json(construirEstadoRespuesta(
+                true,
+                "Actualización iniciada en segundo plano desde Open-Meteo."
+        ));
+    }
+
+    private void ejecutarActualizacionEnSegundoPlano() {
+        try {
             ArrayList<Zona> zonas = new ArrayList<>(zonasUbicacion);
-            DescargadorDatos descargador = new DescargadorDatos(clienteHttp, sistema.getConfiguracionRiesgo());
-            descargador.setCarpetaCacheHistorial(sistema.getCarpetaCacheHistorial());
+            ConfiguracionRiesgo configActual;
+            String carpetaCache;
+            synchronized (sistemaLock) {
+                configActual = sistema.getConfiguracionRiesgo();
+                carpetaCache = sistema.getCarpetaCacheHistorial();
+            }
+
+            DescargadorDatos descargador = new DescargadorDatos(clienteHttp, configActual);
+            descargador.setCarpetaCacheHistorial(carpetaCache);
             descargador.configurarTiemposEspera(pausaDescargaMs, esperaBaseReintentoMs, maxReintentos);
 
-            try {
-                ArrayList<ClimaDiario> pronosticos = descargador.descargarPronosticoNacional(
-                        zonas,
-                        rutaClimaDiarioDestino,
-                        null,
-                        () -> false
-                );
+            ArrayList<ClimaDiario> pronosticos = descargador.descargarPronosticoNacional(
+                    zonas,
+                    rutaClimaDiarioDestino,
+                    null,
+                    () -> false
+            );
 
-                if (GeneradorDatosEjemplo.RUTA_CLIMA_DIARIO_ESTANDAR.equals(rutaClimaDiarioDestino)
-                        && !sistema.existeClimatologiaRealGuardada()) {
-                    ArrayList<Climatologia> climBase = new ArrayList<>();
-                    ArrayList<UmbralLluvia> umbralesBase = new ArrayList<>();
-                    for (Zona z : zonas) {
-                        ArrayList<ClimaDiario> deDepto = new ArrayList<>();
-                        String claveZona = SistemaAlertaNino.normalizarTextoClave(z.getDepartamento());
-                        for (ClimaDiario c : pronosticos) {
-                            if (SistemaAlertaNino.normalizarTextoClave(c.getDepartamento()).equals(claveZona)) {
-                                deDepto.add(c);
-                            }
+            if (GeneradorDatosEjemplo.RUTA_CLIMA_DIARIO_ESTANDAR.equals(rutaClimaDiarioDestino)
+                    && !sistema.existeClimatologiaRealGuardada()) {
+                ArrayList<Climatologia> climBase = new ArrayList<>();
+                ArrayList<UmbralLluvia> umbralesBase = new ArrayList<>();
+                for (Zona z : zonas) {
+                    ArrayList<ClimaDiario> deDepto = new ArrayList<>();
+                    String claveZona = SistemaAlertaNino.normalizarTextoClave(z.getDepartamento());
+                    for (ClimaDiario c : pronosticos) {
+                        if (SistemaAlertaNino.normalizarTextoClave(c.getDepartamento()).equals(claveZona)) {
+                            deDepto.add(c);
                         }
-                        climBase.addAll(descargador.calcularClimatologiaDepartamento(z.getDepartamento(), deDepto));
-                        umbralesBase.add(descargador.calcularUmbralLluviaDepartamento(z.getDepartamento(), deDepto));
                     }
-                    descargador.guardarClimatologiaCsv(GeneradorDatosEjemplo.RUTA_CLIMATOLOGIA_ESTANDAR, climBase);
-                    descargador.guardarUmbralesLluviaCsv(GeneradorDatosEjemplo.RUTA_UMBRALES_LLUVIA_ESTANDAR, umbralesBase);
+                    climBase.addAll(descargador.calcularClimatologiaDepartamento(z.getDepartamento(), deDepto));
+                    umbralesBase.add(descargador.calcularUmbralLluviaDepartamento(z.getDepartamento(), deDepto));
                 }
+                descargador.guardarClimatologiaCsv(GeneradorDatosEjemplo.RUTA_CLIMATOLOGIA_ESTANDAR, climBase);
+                descargador.guardarUmbralesLluviaCsv(GeneradorDatosEjemplo.RUTA_UMBRALES_LLUVIA_ESTANDAR, umbralesBase);
+            }
 
-                String marcaTiempo = LocalDateTime.now().format(FORMATO_ACTUALIZACION);
+            String marcaTiempo = LocalDateTime.now().format(FORMATO_ACTUALIZACION);
+            synchronized (sistemaLock) {
                 sistema.getConfiguracionRiesgo().setUltimaActualizacionReales(marcaTiempo);
                 new CargadorConfiguracion().guardar(rutaConfigDestino, sistema.getConfiguracionRiesgo());
+                sistema.cambiarFuenteDatos(FuenteDatos.REALES);
+                this.ultimaActualizacionTexto = marcaTiempo;
+                this.ultimaActualizacionExitosaInstant = Instant.now();
+                this.ultimoErrorActualizacion = null;
+            }
+        } catch (Exception ex) {
+            String motivo = DescargadorDatos.formatearMotivoParaUsuario(ex);
+            this.ultimoErrorActualizacion = "No se pudo actualizar desde Open-Meteo: " + motivo;
+            System.err.println("[ADVERTENCIA Web] " + this.ultimoErrorActualizacion);
+        } finally {
+            actualizando.set(false);
+        }
+    }
 
-                FuenteDatos fuenteActiva = sistema.cambiarFuenteDatos(FuenteDatos.REALES);
-                LocalDate fechaEvaluada = sistema.getFechaSeleccionada();
+    private boolean actualizadoHaceMenosDeDiezMinutos() {
+        Instant ultima = this.ultimaActualizacionExitosaInstant;
+        if (ultima == null) {
+            return false;
+        }
+        return Duration.between(ultima, Instant.now()).toMinutes() < MINUTOS_CACHE_FRESCO;
+    }
 
-                Map<String, Object> respuesta = new LinkedHashMap<>();
-                respuesta.put("exito", true);
-                respuesta.put("fuenteDatos", fuenteActiva.name());
-                respuesta.put("fuenteDatosEtiqueta", fuenteActiva.getEtiqueta());
-                respuesta.put("fechaEvaluada", fechaEvaluada != null ? fechaEvaluada.toString() : null);
-                respuesta.put("registrosDescargados", pronosticos.size());
-                respuesta.put("ultimaActualizacion", marcaTiempo);
-                respuesta.put("mensaje", "Pronóstico real descargado desde Open-Meteo ("
-                        + pronosticos.size() + " registros, actualización " + marcaTiempo + ").");
-
-                ctx.json(respuesta);
-            } catch (Exception ex) {
-                String motivo = DescargadorDatos.formatearMotivoParaUsuario(ex);
-                Map<String, Object> errorResp = new LinkedHashMap<>();
-                errorResp.put("exito", false);
-                errorResp.put("fuenteDatos", sistema.getFuenteDatosActual().name());
-                errorResp.put("error", "Error al descargar datos reales de Open-Meteo: " + motivo);
-                errorResp.put("mensaje", sistema.getUltimoMensajeEstadoDatos());
-                ctx.status(HttpStatus.BAD_GATEWAY).json(errorResp);
+    private Map<String, Object> construirEstadoRespuesta(Boolean iniciado, String mensaje) {
+        Map<String, Object> estado = new LinkedHashMap<>();
+        synchronized (sistemaLock) {
+            estado.put("actualizando", actualizando.get());
+            estado.put("ultimaActualizacion", ultimaActualizacionTexto);
+            estado.put("usandoEjemplo", sistema.getFuenteDatosActual() == FuenteDatos.EJEMPLO);
+            estado.put("fechaEvaluada", sistema.getFechaSeleccionada() != null
+                    ? sistema.getFechaSeleccionada().toString()
+                    : null);
+            if (ultimoErrorActualizacion != null) {
+                estado.put("ultimoError", ultimoErrorActualizacion);
             }
         }
+        if (iniciado != null) {
+            estado.put("iniciado", iniciado);
+        }
+        if (mensaje != null) {
+            estado.put("mensaje", mensaje);
+        }
+        return estado;
     }
 
     private void manejarGeoJson(Context ctx) {
@@ -243,67 +354,73 @@ public class ServidorWeb {
     }
 
     private void manejarAlertas(Context ctx) {
-        ConfiguracionRiesgo config = sistema.getConfiguracionRiesgo();
-        LocalDate fechaEvaluada = sistema.getFechaSeleccionada();
-
-        List<Map<String, Object>> alertasActivas = new ArrayList<>();
-        ListaSimple<Alerta> colaOrdenada = sistema.obtenerAlertasPorPrioridadSinHistorial();
-        Nodo<Alerta> nodoActiva = colaOrdenada.getCabeza();
-        while (nodoActiva != null) {
-            alertasActivas.add(mapearAlerta(nodoActiva.getDato(), true));
-            nodoActiva = nodoActiva.getSiguiente();
-        }
-
-        List<Alerta> todasEvaluaciones = new ArrayList<>();
-        ListaSimple<Alerta> valoresEval = sistema.getTablaEvaluacionActualPorDepartamento().obtenerValores();
-        Nodo<Alerta> nodoEval = valoresEval.getCabeza();
-        while (nodoEval != null) {
-            todasEvaluaciones.add(nodoEval.getDato());
-            nodoEval = nodoEval.getSiguiente();
-        }
-        todasEvaluaciones.sort(Comparator.reverseOrder());
-
-        List<Map<String, Object>> evaluacionesDto = new ArrayList<>(todasEvaluaciones.size());
-        for (Alerta evaluacion : todasEvaluaciones) {
-            boolean esActiva = sistema.obtenerAlertaActivaDepartamento(evaluacion.getDepartamento()) != null;
-            evaluacionesDto.add(mapearAlerta(evaluacion, esActiva));
-        }
-
-        Map<String, Object> resumen = new LinkedHashMap<>();
-        resumen.put("critico", sistema.contarAlertasActivasPorNivel(NivelRiesgo.CRITICO));
-        resumen.put("alto", sistema.contarAlertasActivasPorNivel(NivelRiesgo.ALTO));
-        resumen.put("medio", sistema.contarAlertasActivasPorNivel(NivelRiesgo.MEDIO));
-        resumen.put("totalAlertasActivas", alertasActivas.size());
-        resumen.put("totalDepartamentos", evaluacionesDto.size());
-
         Map<String, Object> respuesta = new LinkedHashMap<>();
-        respuesta.put("fechaEvaluada", fechaEvaluada != null ? fechaEvaluada.toString() : null);
-        respuesta.put("fuenteDatos", sistema.getFuenteDatosActual().name());
-        respuesta.put("fuenteDatosEtiqueta", sistema.getFuenteDatosActual().getEtiqueta());
-        respuesta.put("mensajeEstadoDatos", sistema.getUltimoMensajeEstadoDatos());
-        respuesta.put("estadoEnfen", config.getEstadoEnfenActual().name());
-        respuesta.put("estadoEnfenEtiqueta", config.getEstadoEnfenActual().getEtiqueta());
-        respuesta.put("comunicadoEnfen", config.getNumeroComunicadoEnfen());
-        respuesta.put("fechaComunicadoEnfen", config.getFechaComunicadoEnfen());
-        respuesta.put("nivelMinimoAlerta", config.getNivelMinimoAlerta().name());
-        respuesta.put("resumen", resumen);
-        respuesta.put("alertasActivas", alertasActivas);
-        respuesta.put("evaluaciones", evaluacionesDto);
+        synchronized (sistemaLock) {
+            ConfiguracionRiesgo config = sistema.getConfiguracionRiesgo();
+            LocalDate fechaEvaluada = sistema.getFechaSeleccionada();
+
+            List<Map<String, Object>> alertasActivas = new ArrayList<>();
+            ListaSimple<Alerta> colaOrdenada = sistema.obtenerAlertasPorPrioridadSinHistorial();
+            Nodo<Alerta> nodoActiva = colaOrdenada.getCabeza();
+            while (nodoActiva != null) {
+                alertasActivas.add(mapearAlerta(nodoActiva.getDato(), true));
+                nodoActiva = nodoActiva.getSiguiente();
+            }
+
+            List<Alerta> todasEvaluaciones = new ArrayList<>();
+            ListaSimple<Alerta> valoresEval = sistema.getTablaEvaluacionActualPorDepartamento().obtenerValores();
+            Nodo<Alerta> nodoEval = valoresEval.getCabeza();
+            while (nodoEval != null) {
+                todasEvaluaciones.add(nodoEval.getDato());
+                nodoEval = nodoEval.getSiguiente();
+            }
+            todasEvaluaciones.sort(Comparator.reverseOrder());
+
+            List<Map<String, Object>> evaluacionesDto = new ArrayList<>(todasEvaluaciones.size());
+            for (Alerta evaluacion : todasEvaluaciones) {
+                boolean esActiva = sistema.obtenerAlertaActivaDepartamento(evaluacion.getDepartamento()) != null;
+                evaluacionesDto.add(mapearAlerta(evaluacion, esActiva));
+            }
+
+            Map<String, Object> resumen = new LinkedHashMap<>();
+            resumen.put("critico", sistema.contarAlertasActivasPorNivel(NivelRiesgo.CRITICO));
+            resumen.put("alto", sistema.contarAlertasActivasPorNivel(NivelRiesgo.ALTO));
+            resumen.put("medio", sistema.contarAlertasActivasPorNivel(NivelRiesgo.MEDIO));
+            resumen.put("totalAlertasActivas", alertasActivas.size());
+            resumen.put("totalDepartamentos", evaluacionesDto.size());
+
+            respuesta.put("fechaEvaluada", fechaEvaluada != null ? fechaEvaluada.toString() : null);
+            respuesta.put("fuenteDatos", sistema.getFuenteDatosActual().name());
+            respuesta.put("fuenteDatosEtiqueta", sistema.getFuenteDatosActual().getEtiqueta());
+            respuesta.put("mensajeEstadoDatos", sistema.getUltimoMensajeEstadoDatos());
+            respuesta.put("estadoEnfen", config.getEstadoEnfenActual().name());
+            respuesta.put("estadoEnfenEtiqueta", config.getEstadoEnfenActual().getEtiqueta());
+            respuesta.put("comunicadoEnfen", config.getNumeroComunicadoEnfen());
+            respuesta.put("fechaComunicadoEnfen", config.getFechaComunicadoEnfen());
+            respuesta.put("nivelMinimoAlerta", config.getNivelMinimoAlerta().name());
+            respuesta.put("resumen", resumen);
+            respuesta.put("alertasActivas", alertasActivas);
+            respuesta.put("evaluaciones", evaluacionesDto);
+        }
 
         ctx.json(respuesta);
     }
 
     private void manejarPronosticoDepartamento(Context ctx) {
         String nombreParam = ctx.pathParam("departamento");
-        Zona zona = sistema.obtenerZonaSinHistorial(nombreParam);
-        if (zona == null) {
-            ctx.status(HttpStatus.NOT_FOUND).json(Map.of(
-                    "error", "Departamento no encontrado: " + nombreParam
-            ));
-            return;
+        Map<String, Object> detalle;
+        synchronized (sistemaLock) {
+            Zona zona = sistema.obtenerZonaSinHistorial(nombreParam);
+            if (zona == null) {
+                ctx.status(HttpStatus.NOT_FOUND).json(Map.of(
+                        "error", "Departamento no encontrado: " + nombreParam
+                ));
+                return;
+            }
+            detalle = construirDetalleDepartamento(zona);
         }
 
-        ctx.json(construirDetalleDepartamento(zona));
+        ctx.json(detalle);
     }
 
     private void manejarUbicacion(Context ctx) {
@@ -324,35 +441,37 @@ public class ServidorWeb {
             return;
         }
 
-        Zona zonaCsv = masCercana.zona();
-        Zona zonaSistema = sistema.obtenerZonaSinHistorial(zonaCsv.getDepartamento());
-        Zona zonaEfectiva = (zonaSistema != null) ? zonaSistema : zonaCsv;
-
-        Alerta evalActual = sistema.obtenerEvaluacionActualDepartamento(zonaEfectiva.getDepartamento());
-        boolean alertaActiva = sistema.obtenerAlertaActivaDepartamento(zonaEfectiva.getDepartamento()) != null;
-        Macrozona macrozona = sistema.getConfiguracionRiesgo()
-                .obtenerMacrozonaDepartamento(zonaEfectiva.getDepartamento());
-
-        int mesReferencia = determinarMesReferencia(evalActual);
-        Climatologia climActual = sistema.buscarClimatologia(zonaEfectiva.getDepartamento(), mesReferencia);
-
-        Map<String, Object> consulta = new LinkedHashMap<>();
-        consulta.put("lat", lat);
-        consulta.put("lon", lon);
-
         Map<String, Object> respuesta = new LinkedHashMap<>();
-        respuesta.put("consulta", consulta);
-        respuesta.put("departamento", zonaEfectiva.getDepartamento());
-        respuesta.put("capital", zonaEfectiva.getCapital());
-        respuesta.put("regionNatural", zonaEfectiva.getRegionNatural());
-        respuesta.put("macrozona", macrozona.getEtiqueta());
-        respuesta.put("latitud", zonaCsv.getLatitud());
-        respuesta.put("longitud", zonaCsv.getLongitud());
-        respuesta.put("distanciaKm", redondear2Decimales(masCercana.distanciaKm()));
-        respuesta.put("alertaActiva", alertaActiva);
-        respuesta.put("alertaActual", evalActual != null ? mapearAlerta(evalActual, alertaActiva) : null);
-        respuesta.put("climatologiaMesActual", climActual != null ? mapearClimatologia(climActual) : null);
-        respuesta.put("pronosticoDiario", construirSerieDiariaDepartamento(zonaEfectiva.getDepartamento()));
+        synchronized (sistemaLock) {
+            Zona zonaCsv = masCercana.zona();
+            Zona zonaSistema = sistema.obtenerZonaSinHistorial(zonaCsv.getDepartamento());
+            Zona zonaEfectiva = (zonaSistema != null) ? zonaSistema : zonaCsv;
+
+            Alerta evalActual = sistema.obtenerEvaluacionActualDepartamento(zonaEfectiva.getDepartamento());
+            boolean alertaActiva = sistema.obtenerAlertaActivaDepartamento(zonaEfectiva.getDepartamento()) != null;
+            Macrozona macrozona = sistema.getConfiguracionRiesgo()
+                    .obtenerMacrozonaDepartamento(zonaEfectiva.getDepartamento());
+
+            int mesReferencia = determinarMesReferencia(evalActual);
+            Climatologia climActual = sistema.buscarClimatologia(zonaEfectiva.getDepartamento(), mesReferencia);
+
+            Map<String, Object> consulta = new LinkedHashMap<>();
+            consulta.put("lat", lat);
+            consulta.put("lon", lon);
+
+            respuesta.put("consulta", consulta);
+            respuesta.put("departamento", zonaEfectiva.getDepartamento());
+            respuesta.put("capital", zonaEfectiva.getCapital());
+            respuesta.put("regionNatural", zonaEfectiva.getRegionNatural());
+            respuesta.put("macrozona", macrozona.getEtiqueta());
+            respuesta.put("latitud", zonaCsv.getLatitud());
+            respuesta.put("longitud", zonaCsv.getLongitud());
+            respuesta.put("distanciaKm", redondear2Decimales(masCercana.distanciaKm()));
+            respuesta.put("alertaActiva", alertaActiva);
+            respuesta.put("alertaActual", evalActual != null ? mapearAlerta(evalActual, alertaActiva) : null);
+            respuesta.put("climatologiaMesActual", climActual != null ? mapearClimatologia(climActual) : null);
+            respuesta.put("pronosticoDiario", construirSerieDiariaDepartamento(zonaEfectiva.getDepartamento()));
+        }
 
         ctx.json(respuesta);
     }

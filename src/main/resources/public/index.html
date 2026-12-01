@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JALLU — Sistema de Alerta y Prevención ante El Niño (Perú)</title>
+    <title>JALLU — Alerta de Lluvias y El Niño en Perú</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="stylesheet" href="/styles.css">
 </head>
@@ -11,20 +11,43 @@
     <header class="topbar">
         <div class="topbar-brand">
             <div class="brand-title-row">
-                <h1>JALLU · Alerta El Niño Perú</h1>
+                <h1>JALLU · Alerta de Lluvias (Perú)</h1>
                 <span id="badge-fuente" class="pill pill-neutral">Cargando...</span>
+                <span id="estado-sync" class="estado-sync oculto" role="status" aria-live="polite">
+                    <span class="spinner" aria-hidden="true"></span>
+                    <span id="estado-sync-texto">Actualizando datos reales...</span>
+                </span>
             </div>
             <p id="subtitulo-estado" class="topbar-subtitle">
-                Monitoreo hidrometeorológico nacional por departamento
+                Monitoreo ciudadano del clima y prevención ante lluvias intensas
             </p>
         </div>
 
         <div class="topbar-actions">
+            <div class="buscador-wrap">
+                <label class="sr-only" for="input-buscar-depto">Buscar departamento</label>
+                <div class="buscador-campo">
+                    <svg class="buscador-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input id="input-buscar-depto"
+                           class="buscador-input"
+                           type="search"
+                           placeholder="Buscar departamento..."
+                           autocomplete="off"
+                           aria-autocomplete="list"
+                           aria-controls="sugerencias-depto">
+                </div>
+                <ul id="sugerencias-depto" class="sugerencias-lista oculto" role="listbox"></ul>
+            </div>
+
             <div id="resumen-niveles" class="resumen-pills" aria-label="Resumen de alertas activas">
                 <span class="pill pill-critico">Crítico: <strong id="count-critico">-</strong></span>
                 <span class="pill pill-alto">Alto: <strong id="count-alto">-</strong></span>
                 <span class="pill pill-medio">Medio: <strong id="count-medio">-</strong></span>
             </div>
+
             <div class="topbar-botones">
                 <button id="btn-actualizar" class="btn-actualizar" type="button">
                     <svg class="btn-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -52,25 +75,25 @@
         <section class="mapa-contenedor" aria-label="Mapa de niveles de riesgo del Perú">
             <div id="mapa-peru" class="mapa-peru"></div>
             <aside class="leyenda-mapa" aria-label="Leyenda de niveles de riesgo">
-                <h2>Nivel de Riesgo</h2>
+                <h2>Nivel de peligro</h2>
                 <ul>
-                    <li><span class="swatch swatch-critico"></span> Crítico (Rojo)</li>
-                    <li><span class="swatch swatch-alto"></span> Alto (Naranja)</li>
-                    <li><span class="swatch swatch-medio"></span> Medio (Amarillo)</li>
-                    <li><span class="swatch swatch-bajo"></span> Bajo (Verde)</li>
+                    <li><span class="swatch swatch-critico"></span> Crítico (Actuar ahora)</li>
+                    <li><span class="swatch swatch-alto"></span> Alto (Precaución alta)</li>
+                    <li><span class="swatch swatch-medio"></span> Medio (Atención)</li>
+                    <li><span class="swatch swatch-bajo"></span> Bajo (Normal)</li>
                 </ul>
             </aside>
         </section>
 
         <aside id="panel-detalle" class="panel-detalle" aria-label="Detalle del pronóstico departamental">
             <div id="detalle-vacio" class="detalle-vacio">
-                <h2>Selecciona un departamento</h2>
+                <h2>Consulta el clima en tu región</h2>
                 <p>
-                    Haz clic en cualquier región del mapa para consultar su nivel de alerta actual,
-                    pronóstico diario, climatología histórica y recomendaciones.
+                    Toca cualquier departamento en el mapa o usa el buscador de arriba para saber
+                    qué nivel de peligro hay hoy, qué esperar del clima y qué medidas tomar.
                 </p>
                 <p class="hint-gps">
-                    También puedes usar <strong>Mi ubicación</strong> para detectar automáticamente
+                    También puedes pulsar <strong>Mi ubicación</strong> para detectar automáticamente
                     el departamento más cercano a tu posición GPS.
                 </p>
                 <div id="lista-alertas-activas" class="lista-alertas-activas"></div>
