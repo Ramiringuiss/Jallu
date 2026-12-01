@@ -1,0 +1,14 @@
+# Climatología calculada a partir del reanálisis histórico ERA5 de Open-Meteo.com (CC BY 4.0)
+departamento,mes,precip_media,precip_desv,p90,p95,tmax_media,tmax_desv
+Callao,1,0.42,0.99,5.03,5.63,25.22,1.21
+Callao,2,0.85,1.65,5.60,6.60,26.30,1.16
+Callao,3,0.63,1.29,4.90,6.50,26.07,1.26
+Callao,4,0.18,0.56,3.83,4.64,24.22,1.50
+Callao,5,0.04,0.22,5.10,6.31,21.79,1.52
+Callao,6,0.04,0.12,5.10,6.31,20.17,1.42
+Callao,7,0.03,0.15,5.10,6.31,19.44,1.29
+Callao,8,0.03,0.10,5.10,6.31,19.28,1.36
+Callao,9,0.05,0.19,5.10,6.31,19.68,1.29
+Callao,10,0.06,0.35,2.71,5.59,20.36,1.15
+Callao,11,0.06,0.26,3.17,3.56,21.53,1.12
+Callao,12,0.20,0.73,4.97,6.15,23.29,1.23

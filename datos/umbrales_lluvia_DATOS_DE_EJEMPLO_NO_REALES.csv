@@ -1,0 +1,31 @@
+# =================================================================================
+# AVISO IMPORTANTE: ESTE ARCHIVO CONTIENE DATOS DE EJEMPLO, NO REALES.
+# Generado con fines académicos y de prueba para el curso de Estructura de Datos.
+# No utilizar para toma de decisiones reales de emergencia.
+# =================================================================================
+departamento,p50,p90,p95,p99
+Tumbes,10.00,28.00,45.00,68.00
+Piura,10.00,28.00,45.00,68.00
+Lambayeque,10.00,28.00,45.00,68.00
+La Libertad,10.00,28.00,45.00,68.00
+Ancash,6.50,18.00,26.00,38.00
+Lima,3.00,8.00,15.00,24.00
+Callao,3.00,8.00,15.00,24.00
+Ica,3.00,8.00,15.00,24.00
+Arequipa,6.50,18.00,26.00,38.00
+Moquegua,3.00,8.00,15.00,24.00
+Tacna,3.00,8.00,15.00,24.00
+Cajamarca,6.50,18.00,26.00,38.00
+Amazonas,12.00,32.00,46.00,65.00
+San Martin,12.00,32.00,46.00,65.00
+Loreto,12.00,32.00,46.00,65.00
+Huanuco,6.50,18.00,26.00,38.00
+Pasco,6.50,18.00,26.00,38.00
+Junin,6.50,18.00,26.00,38.00
+Huancavelica,6.50,18.00,26.00,38.00
+Ayacucho,6.50,18.00,26.00,38.00
+Apurimac,6.50,18.00,26.00,38.00
+Cusco,6.50,18.00,26.00,38.00
+Puno,6.50,18.00,26.00,38.00
+Ucayali,12.00,32.00,46.00,65.00
+Madre de Dios,12.00,32.00,46.00,65.00

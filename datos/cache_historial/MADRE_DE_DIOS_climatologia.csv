@@ -1,0 +1,14 @@
+# Climatología calculada a partir del reanálisis histórico ERA5 de Open-Meteo.com (CC BY 4.0)
+departamento,mes,precip_media,precip_desv,p90,p95,tmax_media,tmax_desv
+Madre de Dios,1,11.69,12.41,26.85,33.42,29.55,2.28
+Madre de Dios,2,13.34,13.98,29.72,38.80,29.21,2.32
+Madre de Dios,3,9.39,9.47,23.20,28.21,29.37,2.15
+Madre de Dios,4,5.57,8.50,18.75,24.75,29.11,2.11
+Madre de Dios,5,2.91,4.88,13.71,17.20,27.82,2.50
+Madre de Dios,6,1.78,3.79,12.16,15.48,27.59,2.63
+Madre de Dios,7,1.32,3.41,12.67,16.57,28.30,2.98
+Madre de Dios,8,1.87,4.53,14.76,20.49,30.36,3.08
+Madre de Dios,9,3.52,6.46,18.11,24.25,31.34,3.32
+Madre de Dios,10,6.82,9.56,21.97,25.78,30.68,2.96
+Madre de Dios,11,8.45,9.94,24.06,30.08,29.79,2.63
+Madre de Dios,12,11.05,11.86,26.70,31.38,29.64,2.25

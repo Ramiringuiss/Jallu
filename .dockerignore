@@ -1,0 +1,22 @@
+# Salida de compilación Maven
+target/
+
+# Control de versiones y CI
+.git/
+.gitignore
+.github/
+
+# IDEs y editores
+.idea/
+*.iml
+.vscode/
+
+# Archivos temporales y del sistema operativo
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+.DS_Store
+Thumbs.db
+README.md

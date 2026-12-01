@@ -1,0 +1,14 @@
+# Climatología calculada a partir del reanálisis histórico ERA5 de Open-Meteo.com (CC BY 4.0)
+departamento,mes,precip_media,precip_desv,p90,p95,tmax_media,tmax_desv
+Lambayeque,1,0.74,3.20,9.65,17.95,28.48,1.29
+Lambayeque,2,1.56,5.18,10.25,19.45,29.79,1.30
+Lambayeque,3,2.42,8.05,17.40,23.94,29.65,1.42
+Lambayeque,4,0.77,2.51,9.20,13.62,27.74,1.43
+Lambayeque,5,0.17,0.61,3.42,4.81,25.83,1.67
+Lambayeque,6,0.03,0.19,10.90,17.53,24.35,1.63
+Lambayeque,7,0.01,0.20,10.90,17.53,23.45,1.47
+Lambayeque,8,0.01,0.10,10.90,17.53,23.16,1.42
+Lambayeque,9,0.02,0.17,10.90,17.53,23.46,1.43
+Lambayeque,10,0.12,0.69,6.09,8.90,23.94,1.36
+Lambayeque,11,0.15,0.63,4.05,4.57,24.93,1.30
+Lambayeque,12,0.33,1.19,6.02,8.66,26.45,1.33

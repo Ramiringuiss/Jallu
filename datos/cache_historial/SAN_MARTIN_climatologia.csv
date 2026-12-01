@@ -1,0 +1,14 @@
+# Climatología calculada a partir del reanálisis histórico ERA5 de Open-Meteo.com (CC BY 4.0)
+departamento,mes,precip_media,precip_desv,p90,p95,tmax_media,tmax_desv
+San Martin,1,4.87,5.38,10.83,16.03,25.88,1.64
+San Martin,2,6.30,7.15,14.37,18.70,26.00,1.66
+San Martin,3,7.62,7.35,17.40,21.80,26.21,1.73
+San Martin,4,6.03,5.92,14.50,18.12,26.37,1.48
+San Martin,5,4.47,5.00,11.94,15.30,25.93,1.35
+San Martin,6,3.45,3.82,10.30,12.59,25.39,1.40
+San Martin,7,2.71,3.87,8.37,10.89,25.56,1.49
+San Martin,8,2.58,3.20,8.58,11.10,26.57,1.65
+San Martin,9,3.57,4.16,10.00,13.48,27.29,1.77
+San Martin,10,5.20,5.61,12.73,16.96,27.01,1.63
+San Martin,11,5.71,6.20,13.65,17.83,26.50,1.62
+San Martin,12,5.22,5.71,11.84,15.67,25.94,1.56

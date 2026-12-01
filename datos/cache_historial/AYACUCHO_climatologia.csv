@@ -1,0 +1,14 @@
+# Climatología calculada a partir del reanálisis histórico ERA5 de Open-Meteo.com (CC BY 4.0)
+departamento,mes,precip_media,precip_desv,p90,p95,tmax_media,tmax_desv
+Ayacucho,1,5.49,4.65,12.70,14.50,19.32,1.83
+Ayacucho,2,5.36,4.57,12.40,15.00,18.99,1.65
+Ayacucho,3,4.34,3.60,9.80,11.60,18.83,1.43
+Ayacucho,4,1.75,2.35,6.19,8.60,19.15,1.62
+Ayacucho,5,0.73,1.50,5.28,6.64,19.44,1.85
+Ayacucho,6,0.36,1.04,5.94,7.01,19.13,2.09
+Ayacucho,7,0.50,1.43,7.55,8.28,19.07,2.55
+Ayacucho,8,0.67,1.85,7.80,11.60,19.89,2.64
+Ayacucho,9,1.14,1.87,5.74,7.50,20.58,2.46
+Ayacucho,10,2.21,2.56,7.30,8.80,21.08,2.36
+Ayacucho,11,2.64,3.03,8.13,10.41,21.39,2.52
+Ayacucho,12,4.11,4.02,10.80,13.29,20.31,2.33

@@ -1,0 +1,5 @@
+# Umbrales anuales de precipitación diaria (P50, P90, P95, P99 en mm sobre días lluviosos >= 1.0 mm)
+# Metodología: SENAMHI Dirección Regional de Cajamarca (Cuenca del río Chicama, sección 5.4)
+# Calculados sobre reanálisis ERA5 de Open-Meteo.com (CC BY 4.0) en el punto de la capital departamental
+departamento,p50,p90,p95,p99
+Ucayali,6.83,22.06,27.86,38.58

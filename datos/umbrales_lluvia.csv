@@ -1,0 +1,29 @@
+# Umbrales anuales de precipitación diaria (P50, P90, P95, P99 en mm sobre días lluviosos >= 1.0 mm)
+# Metodología: SENAMHI Dirección Regional de Cajamarca (Cuenca del río Chicama, sección 5.4)
+# Calculados sobre reanálisis ERA5 de Open-Meteo.com (CC BY 4.0) en el punto de la capital departamental
+departamento,p50,p90,p95,p99
+Tumbes,5.33,18.32,29.49,50.15
+Piura,4.47,14.90,21.48,33.65
+Lambayeque,3.48,10.90,17.53,29.80
+La Libertad,2.58,7.30,10.10,15.28
+Ancash,4.12,11.35,13.87,18.53
+Lima,2.03,5.10,6.31,8.55
+Callao,2.03,5.10,6.31,8.55
+Ica,2.16,5.63,7.46,10.85
+Arequipa,3.97,12.72,15.48,20.59
+Moquegua,2.80,8.20,11.30,17.04
+Tacna,2.21,5.84,7.30,10.00
+Cajamarca,7.14,20.69,24.65,31.98
+Amazonas,5.13,14.53,18.03,24.50
+San Martin,4.29,12.80,16.65,23.78
+Loreto,6.25,17.94,22.41,30.68
+Huanuco,3.22,9.89,12.92,18.53
+Pasco,3.37,9.79,11.87,15.72
+Junin,4.38,11.81,13.96,17.94
+Huancavelica,3.93,10.82,12.71,16.21
+Ayacucho,3.25,10.00,12.11,16.01
+Apurimac,3.55,10.44,12.83,17.25
+Cusco,4.18,11.39,14.21,19.43
+Puno,3.96,12.57,15.15,19.93
+Ucayali,6.83,22.06,27.86,38.58
+Madre de Dios,7.54,23.81,29.74,40.70

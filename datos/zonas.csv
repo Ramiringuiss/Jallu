@@ -1,0 +1,27 @@
+# ADVERTENCIA: DATOS DE EJEMPLO, no reales - Generados para fines académicos (25 departamentos del Perú)
+departamento,capital,lat,lon,region_natural
+Tumbes,Tumbes,-3.5669,-80.4515,Costa
+Piura,Piura,-5.1945,-80.6328,Costa
+Lambayeque,Chiclayo,-6.7714,-79.8409,Costa
+La Libertad,Trujillo,-8.1160,-79.0300,Costa
+Ancash,Huaraz,-9.5278,-77.5278,Sierra
+Lima,Lima,-12.0464,-77.0428,Costa
+Callao,Callao,-12.0566,-77.1181,Costa
+Ica,Ica,-14.0678,-75.7286,Costa
+Arequipa,Arequipa,-16.4090,-71.5375,Sierra
+Moquegua,Moquegua,-17.1934,-70.9357,Costa
+Tacna,Tacna,-18.0066,-70.2463,Costa
+Cajamarca,Cajamarca,-7.1617,-78.5128,Sierra
+Amazonas,Chachapoyas,-6.2317,-77.8690,Selva
+San Martin,Moyobamba,-6.0342,-76.9717,Selva
+Loreto,Iquitos,-3.7437,-73.2516,Selva
+Huanuco,Huanuco,-9.9306,-76.2422,Sierra
+Pasco,Cerro de Pasco,-10.6836,-76.2561,Sierra
+Junin,Huancayo,-12.0651,-75.2049,Sierra
+Huancavelica,Huancavelica,-12.7864,-74.9764,Sierra
+Ayacucho,Ayacucho,-13.1631,-74.2236,Sierra
+Apurimac,Abancay,-13.6339,-72.8814,Sierra
+Cusco,Cusco,-13.5320,-71.9675,Sierra
+Puno,Puno,-15.8402,-70.0219,Sierra
+Ucayali,Pucallpa,-8.3791,-74.5539,Selva
+Madre de Dios,Puerto Maldonado,-12.5933,-69.1891,Selva

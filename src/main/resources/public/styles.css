@@ -1,0 +1,645 @@
+:root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-muted: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --accent: #0284c7;
+    --accent-hover: #0369a1;
+
+    --color-bajo: #2e7d32;
+    --color-bajo-bg: #dcfce7;
+    --color-medio: #eab308;
+    --color-medio-bg: #fef9c3;
+    --color-alto: #ea580c;
+    --color-alto-bg: #ffedd5;
+    --color-critico: #dc2626;
+    --color-critico-bg: #fee2e2;
+
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+    --radius: 12px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.oculto {
+    display: none !important;
+}
+
+/* Barra superior */
+.topbar {
+    width: 100%;
+    max-width: 100%;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    border-bottom: 1px solid #1e293b;
+}
+
+.topbar-brand {
+    min-width: 0;
+    flex: 1 1 260px;
+}
+
+.topbar-brand h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.brand-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.topbar-subtitle {
+    margin: 0.2rem 0 0;
+    font-size: 0.85rem;
+    color: #cbd5e1;
+}
+
+.topbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.65rem;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.topbar-botones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 100%;
+}
+
+.resumen-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    max-width: 100%;
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.pill-neutral {
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+}
+
+.pill-ejemplo {
+    background: #fef08a;
+    color: #713f12;
+}
+
+.pill-reales {
+    background: #bbf7d0;
+    color: #14532d;
+}
+
+.pill-critico {
+    background: var(--color-critico-bg);
+    color: #991b1b;
+}
+
+.pill-alto {
+    background: var(--color-alto-bg);
+    color: #9a3412;
+}
+
+.pill-medio {
+    background: var(--color-medio-bg);
+    color: #854d0e;
+}
+
+.pill-bajo {
+    background: var(--color-bajo-bg);
+    color: #166534;
+}
+
+.pill-compacto {
+    padding: 0.14rem 0.45rem;
+    font-size: 0.72rem;
+}
+
+.btn-actualizar,
+.btn-ubicacion {
+    appearance: none;
+    border: none;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.86rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+    white-space: nowrap;
+    max-width: 100%;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+}
+
+.btn-icono {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+}
+
+.spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+    animation: jallu-spin 0.75s linear infinite;
+}
+
+@keyframes jallu-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.banner-contenido {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.btn-actualizar {
+    background: #0f766e;
+    box-shadow: 0 2px 6px rgba(15, 118, 110, 0.35);
+}
+
+.btn-actualizar:hover:not(:disabled) {
+    background: #0d9488;
+    transform: translateY(-1px);
+}
+
+.btn-ubicacion {
+    background: var(--accent);
+    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
+}
+
+.btn-ubicacion:hover:not(:disabled) {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+}
+
+.btn-actualizar:disabled,
+.btn-ubicacion:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+/* Banner de avisos / errores */
+.banner-aviso {
+    padding: 0.65rem 1.25rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.banner-info {
+    background: #e0f2fe;
+    color: #075985;
+}
+
+.banner-warning {
+    background: #fef9c3;
+    color: #854d0e;
+}
+
+.banner-error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.banner-cerrar {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 0 0.25rem;
+    line-height: 1;
+}
+
+/* Layout principal */
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(400px, 500px);
+    flex: 1 1 auto;
+    height: calc(100vh - 76px);
+    min-height: 520px;
+    width: 100%;
+    max-width: 100%;
+}
+
+.mapa-contenedor {
+    position: relative;
+    height: 100%;
+    min-height: 400px;
+    min-width: 0;
+}
+
+.mapa-peru {
+    width: 100%;
+    height: 100%;
+    background: #dbeafe;
+}
+
+/* Leyenda flotante */
+.leyenda-mapa {
+    position: absolute;
+    bottom: 20px;
+    left: 16px;
+    z-index: 500;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(4px);
+    padding: 0.65rem 0.85rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    font-size: 0.8rem;
+}
+
+.leyenda-mapa h2 {
+    margin: 0 0 0.4rem;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--text-muted);
+}
+
+.leyenda-mapa ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.28rem;
+}
+
+.leyenda-mapa li {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-weight: 600;
+}
+
+.swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    display: inline-block;
+    border: 1px solid rgba(15, 23, 42, 0.2);
+}
+
+.swatch-critico { background: var(--color-critico); }
+.swatch-alto { background: var(--color-alto); }
+.swatch-medio { background: var(--color-medio); }
+.swatch-bajo { background: var(--color-bajo); }
+
+/* Panel lateral de detalle */
+.panel-detalle {
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 1.15rem;
+    min-width: 0;
+    width: 100%;
+}
+
+.detalle-vacio h2 {
+    margin-top: 0;
+    font-size: 1.2rem;
+}
+
+.detalle-vacio p {
+    color: var(--text-muted);
+    font-size: 0.93rem;
+}
+
+.hint-gps {
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.75rem 0.9rem;
+}
+
+.lista-alertas-activas {
+    margin-top: 1.25rem;
+}
+
+.lista-alertas-activas h3 {
+    font-size: 0.92rem;
+    margin: 0 0 0.65rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.alerta-item-btn {
+    width: 100%;
+    text-align: left;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.6rem 0.8rem;
+    margin-bottom: 0.5rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.alerta-item-btn:hover {
+    border-color: var(--accent);
+    background: #f0f9ff;
+}
+
+.alerta-item-nombre {
+    font-weight: 700;
+    color: var(--text);
+}
+
+.alerta-item-meta {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+/* Detalle departamento */
+.detalle-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 0.9rem;
+}
+
+.detalle-titulo-fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.detalle-header h2 {
+    margin: 0;
+    font-size: 1.4rem;
+}
+
+.detalle-subtitulo {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.86rem;
+}
+
+.badge-distancia {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: #e0f2fe;
+    color: #075985;
+    border-radius: 8px;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 0.65rem;
+}
+
+.nivel-banner {
+    border-radius: var(--radius);
+    padding: 0.85rem 1rem;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-weight: 700;
+}
+
+.nivel-banner-critico { background: var(--color-critico); color: #ffffff; }
+.nivel-banner-alto { background: var(--color-alto); color: #ffffff; }
+.nivel-banner-medio { background: var(--color-medio); color: #1e293b; }
+.nivel-banner-bajo { background: var(--color-bajo); color: #ffffff; }
+
+.nivel-indice {
+    font-size: 0.92rem;
+    opacity: 0.95;
+}
+
+.aviso-senamhi-box {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    color: #9a3412;
+    border-radius: 10px;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    margin-bottom: 0.9rem;
+}
+
+.metricas-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+    margin-bottom: 1rem;
+}
+
+.metrica-card {
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.65rem 0.8rem;
+}
+
+.metrica-label {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.metrica-valor {
+    font-size: 1.12rem;
+    font-weight: 700;
+    margin-top: 0.15rem;
+}
+
+.metrica-extra {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 0.1rem;
+}
+
+.bloque-info {
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.85rem 0.9rem;
+    margin-bottom: 0.9rem;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.bloque-info h3 {
+    margin: 0 0 0.45rem;
+    font-size: 0.92rem;
+    color: var(--text);
+}
+
+.bloque-info p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+}
+
+.clim-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem 0.8rem;
+    font-size: 0.84rem;
+}
+
+.tabla-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    margin-top: 0.45rem;
+}
+
+.tabla-pronostico {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.tabla-pronostico th,
+.tabla-pronostico td {
+    padding: 0.38rem 0.25rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+.tabla-pronostico th {
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.73rem;
+    white-space: normal;
+    line-height: 1.2;
+}
+
+.tabla-pronostico td {
+    white-space: nowrap;
+}
+
+.cargando-detalle {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    padding: 1rem 0;
+}
+
+/* Responsive móvil y tablet */
+@media (max-width: 960px) {
+    .layout {
+        grid-template-columns: minmax(0, 1fr);
+        height: auto;
+        min-height: 0;
+    }
+
+    .topbar-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .mapa-contenedor {
+        height: 55vh;
+        min-height: 340px;
+    }
+
+    .panel-detalle {
+        border-left: none;
+        border-top: 1px solid var(--border);
+        overflow-y: visible;
+    }
+}
+
+@media (max-width: 560px) {
+    .topbar {
+        padding: 0.75rem 0.9rem;
+    }
+
+    .topbar-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .topbar-botones {
+        width: 100%;
+    }
+
+    .leyenda-mapa {
+        bottom: 10px;
+        left: 10px;
+        padding: 0.5rem 0.65rem;
+        font-size: 0.74rem;
+    }
+
+    .panel-detalle {
+        padding: 1rem 0.9rem 1.5rem;
+    }
+}

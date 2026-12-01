@@ -1,0 +1,14 @@
+# Climatología calculada a partir del reanálisis histórico ERA5 de Open-Meteo.com (CC BY 4.0)
+departamento,mes,precip_media,precip_desv,p90,p95,tmax_media,tmax_desv
+Huanuco,1,4.64,4.71,11.50,14.93,22.78,1.42
+Huanuco,2,5.33,5.20,12.54,17.04,22.66,1.45
+Huanuco,3,4.39,4.47,10.82,13.41,22.60,1.29
+Huanuco,4,2.31,3.26,8.10,10.87,22.82,1.26
+Huanuco,5,1.50,2.49,7.38,9.39,22.79,1.39
+Huanuco,6,0.81,1.91,6.20,8.40,22.48,1.52
+Huanuco,7,0.63,1.57,5.61,7.87,22.64,1.73
+Huanuco,8,0.76,1.94,5.80,8.75,23.17,1.78
+Huanuco,9,1.08,1.88,5.38,7.32,23.68,1.71
+Huanuco,10,2.11,3.02,7.57,9.68,23.85,1.62
+Huanuco,11,2.80,3.53,8.83,12.23,23.74,1.53
+Huanuco,12,3.95,4.36,10.84,13.30,23.20,1.47

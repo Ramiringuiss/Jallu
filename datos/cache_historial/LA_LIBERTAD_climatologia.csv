@@ -1,0 +1,14 @@
+# Climatología calculada a partir del reanálisis histórico ERA5 de Open-Meteo.com (CC BY 4.0)
+departamento,mes,precip_media,precip_desv,p90,p95,tmax_media,tmax_desv
+La Libertad,1,0.81,2.15,6.06,9.34,25.67,1.46
+La Libertad,2,1.53,3.09,8.88,11.03,26.38,1.23
+La Libertad,3,1.83,3.07,8.70,11.45,26.19,1.21
+La Libertad,4,0.72,1.78,6.77,8.20,25.01,1.44
+La Libertad,5,0.11,0.51,4.35,6.20,23.91,1.65
+La Libertad,6,0.03,0.13,7.30,10.10,22.93,1.61
+La Libertad,7,0.01,0.10,7.30,10.10,22.32,1.48
+La Libertad,8,0.02,0.10,7.30,10.10,22.00,1.49
+La Libertad,9,0.06,0.24,1.66,3.02,22.09,1.52
+La Libertad,10,0.16,0.63,4.66,5.32,22.38,1.55
+La Libertad,11,0.13,0.49,4.30,5.29,23.10,1.48
+La Libertad,12,0.31,0.98,5.08,7.41,24.36,1.47

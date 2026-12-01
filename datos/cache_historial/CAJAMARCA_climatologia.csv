@@ -1,0 +1,14 @@
+# Climatología calculada a partir del reanálisis histórico ERA5 de Open-Meteo.com (CC BY 4.0)
+departamento,mes,precip_media,precip_desv,p90,p95,tmax_media,tmax_desv
+Cajamarca,1,9.72,10.70,22.16,25.43,18.45,1.52
+Cajamarca,2,12.73,12.67,25.85,32.88,18.52,1.52
+Cajamarca,3,12.80,9.96,24.41,28.86,18.50,1.50
+Cajamarca,4,8.40,8.86,18.60,21.84,18.75,1.28
+Cajamarca,5,4.06,5.08,13.70,16.80,18.92,1.27
+Cajamarca,6,1.61,3.89,11.86,15.02,19.21,1.40
+Cajamarca,7,0.80,2.04,8.27,10.90,20.14,1.81
+Cajamarca,8,1.19,2.67,10.15,11.92,20.91,1.75
+Cajamarca,9,4.25,5.53,15.90,18.10,20.36,2.07
+Cajamarca,10,7.35,7.63,18.70,21.09,19.30,1.39
+Cajamarca,11,6.23,8.08,19.23,23.07,19.31,1.52
+Cajamarca,12,8.00,8.83,20.56,23.98,18.80,1.47
