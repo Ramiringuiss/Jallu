@@ -38,7 +38,8 @@ html, body {
 }
 
 body {
-    min-height: 100vh;
+    height: 100vh;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
 }
@@ -61,22 +62,23 @@ body {
 
 /* Barra superior */
 .topbar {
+    flex: 0 0 auto;
     width: 100%;
     max-width: 100%;
     background: #0f172a;
     color: #f8fafc;
-    padding: 0.75rem 1.25rem;
+    padding: 0.7rem 1.15rem;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem 1rem;
+    gap: 0.65rem 1rem;
     border-bottom: 1px solid #1e293b;
 }
 
 .topbar-brand {
     min-width: 0;
-    flex: 1 1 250px;
+    flex: 1 1 260px;
 }
 
 .topbar-brand h1 {
@@ -113,10 +115,11 @@ body {
 
 .topbar-actions {
     display: flex;
+    flex: 1 1 540px;
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    gap: 0.6rem;
+    gap: 0.5rem 0.65rem;
     max-width: 100%;
     min-width: 0;
 }
@@ -124,9 +127,9 @@ body {
 /* Buscador rápido */
 .buscador-wrap {
     position: relative;
-    flex: 1 1 190px;
-    max-width: 240px;
-    min-width: 160px;
+    flex: 1 1 180px;
+    max-width: 230px;
+    min-width: 150px;
 }
 
 .buscador-campo {
@@ -385,10 +388,9 @@ body {
 /* Layout principal */
 .layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(400px, 500px);
-    flex: 1 1 auto;
-    height: calc(100vh - 76px);
-    min-height: 520px;
+    grid-template-columns: minmax(0, 1fr) minmax(380px, 460px);
+    flex: 1 1 0;
+    min-height: 0;
     width: 100%;
     max-width: 100%;
 }
@@ -461,9 +463,11 @@ body {
 .panel-detalle {
     background: var(--surface);
     border-left: 1px solid var(--border);
+    height: 100%;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 1.15rem;
+    scrollbar-gutter: stable;
+    padding: 1rem 1.1rem;
     min-width: 0;
     width: 100%;
 }
@@ -499,18 +503,29 @@ body {
 
 .alerta-item-btn {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     text-align: left;
     background: var(--surface-muted);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 0.6rem 0.8rem;
+    padding: 0.6rem 0.75rem;
     margin-bottom: 0.5rem;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
+    gap: 0.55rem;
     transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.alerta-item-btn > div {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.alerta-item-btn .pill {
+    flex-shrink: 0;
 }
 
 .alerta-item-btn:hover {
@@ -521,11 +536,13 @@ body {
 .alerta-item-nombre {
     font-weight: 700;
     color: var(--text);
+    overflow-wrap: anywhere;
 }
 
 .alerta-item-meta {
     font-size: 0.8rem;
     color: var(--text-muted);
+    overflow-wrap: anywhere;
 }
 
 /* Detalle ciudadano */
@@ -637,6 +654,7 @@ body {
 /* Tarjetas próximos 5 días con barras de intensidad */
 .tarjetas-5dias {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.55rem;
 }
 
@@ -647,6 +665,8 @@ body {
     padding: 0.65rem 0.75rem;
     display: grid;
     gap: 0.4rem;
+    min-width: 0;
+    width: 100%;
 }
 
 .dia-card-top {
@@ -781,13 +801,21 @@ body {
 
 /* Responsive móvil y tablet */
 @media (max-width: 960px) {
+    body {
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+    }
+
     .layout {
+        flex: none;
         grid-template-columns: minmax(0, 1fr);
         height: auto;
         min-height: 0;
     }
 
     .topbar-actions {
+        flex: 1 1 100%;
         width: 100%;
         justify-content: space-between;
     }
@@ -798,6 +826,7 @@ body {
     }
 
     .panel-detalle {
+        height: auto;
         border-left: none;
         border-top: 1px solid var(--border);
         overflow-y: visible;

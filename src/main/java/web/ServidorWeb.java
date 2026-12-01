@@ -215,6 +215,7 @@ public class ServidorWeb {
     }
 
     private void manejarEstado(Context ctx) {
+        ctx.header("Cache-Control", "no-store, no-cache, must-revalidate");
         ctx.json(construirEstadoRespuesta(null, null));
     }
 
@@ -249,6 +250,8 @@ public class ServidorWeb {
     }
 
     private void ejecutarActualizacionEnSegundoPlano() {
+        long inicioMs = System.currentTimeMillis();
+        System.out.println("[JALLU Web] Iniciando descarga de pronóstico real desde Open-Meteo (25 departamentos)...");
         try {
             ArrayList<Zona> zonas = new ArrayList<>(zonasUbicacion);
             ConfiguracionRiesgo configActual;
@@ -297,12 +300,16 @@ public class ServidorWeb {
                 this.ultimaActualizacionExitosaInstant = Instant.now();
                 this.ultimoErrorActualizacion = null;
             }
-        } catch (Exception ex) {
+            long duracionSeg = Math.max(0L, (System.currentTimeMillis() - inicioMs) / 1000L);
+            System.out.printf("[JALLU Web] Actualización Open-Meteo finalizada con éxito (%d registros, %d s).%n",
+                    pronosticos.size(), duracionSeg);
+        } catch (Throwable ex) {
             String motivo = DescargadorDatos.formatearMotivoParaUsuario(ex);
             this.ultimoErrorActualizacion = "No se pudo actualizar desde Open-Meteo: " + motivo;
-            System.err.println("[ADVERTENCIA Web] " + this.ultimoErrorActualizacion);
+            System.err.println("[JALLU Web] Actualización Open-Meteo finalizada con error: " + this.ultimoErrorActualizacion);
         } finally {
             actualizando.set(false);
+            System.out.println("[JALLU Web] Estado actualizando=false restablecido.");
         }
     }
 

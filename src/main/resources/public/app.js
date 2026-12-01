@@ -35,7 +35,8 @@
         marcadorUsuario: null,
         circuloUsuario: null,
         timerPollingEstado: null,
-        enActualizacion: false
+        enActualizacion: false,
+        usandoEjemplo: true
     };
 
     const el = {
@@ -67,9 +68,9 @@
 
         try {
             const [datosAlertas, datosGeoJson, datosEstado] = await Promise.all([
-                obtenerJson("/api/alertas"),
+                obtenerJson("/api/alertas", { cache: "no-store" }),
                 obtenerJson("/api/geojson"),
-                obtenerJson("/api/estado").catch(() => null)
+                obtenerJson("/api/estado", { cache: "no-store" }).catch(() => null)
             ]);
 
             estado.geoJsonActual = datosGeoJson;
@@ -199,6 +200,7 @@
         el.countMedio.textContent = resumen.medio ?? 0;
 
         const esEjemplo = datos.fuenteDatos === "EJEMPLO";
+        estado.usandoEjemplo = esEjemplo;
         el.badgeFuente.textContent = esEjemplo ? "Datos de ejemplo" : "Datos reales (Open-Meteo)";
         el.badgeFuente.className = "pill " + (esEjemplo ? "pill-ejemplo" : "pill-reales");
 
@@ -655,7 +657,10 @@
         establecerEstadoBoton(el.btnActualizar, true, "Solicitando...");
 
         try {
-            const resp = await fetch("/api/actualizar", { method: "POST" });
+            const resp = await fetch("/api/actualizar", {
+                method: "POST",
+                cache: "no-store"
+            });
             const estadoResp = await resp.json().catch(() => ({}));
             if (!resp.ok) {
                 throw new Error(estadoResp.error || estadoResp.mensaje || `HTTP ${resp.status}`);
@@ -668,8 +673,11 @@
                     "info",
                     true
                 );
-            } else if (estadoResp.mensaje) {
-                mostrarAviso(estadoResp.mensaje, "info");
+            } else {
+                aplicarEstadoSincronizacion(estadoResp, false);
+                if (estadoResp.mensaje) {
+                    mostrarAviso(estadoResp.mensaje, "info");
+                }
             }
         } catch (err) {
             mostrarAviso(
@@ -682,6 +690,8 @@
     }
 
     function aplicarEstadoSincronizacion(estadoResp, veniaActualizando) {
+        const estabaActualizando = estado.enActualizacion || Boolean(veniaActualizando);
+        const cambioDeEjemploAReales = estado.usandoEjemplo && estadoResp.usandoEjemplo === false;
         const estaActualizando = Boolean(estadoResp.actualizando);
         estado.enActualizacion = estaActualizando;
 
@@ -692,10 +702,12 @@
             return;
         }
 
+        // Ocultar de inmediato cualquier indicador de carga y detener polling
         el.estadoSync.classList.add("oculto");
         detenerPollingEstado();
+        ocultarAvisoCargando();
 
-        if (veniaActualizando) {
+        if (estabaActualizando || cambioDeEjemploAReales) {
             if (estadoResp.ultimoError) {
                 mostrarAviso(
                     "No se pudieron actualizar los datos desde Open-Meteo; se mantienen visibles los últimos datos válidos.",
@@ -714,7 +726,7 @@
         estado.timerPollingEstado = window.setTimeout(async () => {
             estado.timerPollingEstado = null;
             try {
-                const datosEstado = await obtenerJson("/api/estado");
+                const datosEstado = await obtenerJson("/api/estado", { cache: "no-store" });
                 aplicarEstadoSincronizacion(datosEstado, true);
             } catch (_) {
                 // Si falla un ping puntual de /api/estado, reintenta en 5 s manteniendo datos visibles
@@ -734,7 +746,7 @@
 
     async function refrescarDatosTrasActualizacion(ultimaActualizacion) {
         try {
-            const datosAlertas = await obtenerJson("/api/alertas");
+            const datosAlertas = await obtenerJson("/api/alertas", { cache: "no-store" });
             cargarResumenAlertas(datosAlertas);
             if (estado.geoJsonActual) {
                 pintarMapaGeoJson(estado.geoJsonActual, false);
@@ -890,6 +902,7 @@
     }
 
     function mostrarAviso(mensaje, tipo = "info", cargando = false) {
+        el.bannerAviso.dataset.cargando = cargando ? "true" : "false";
         el.bannerAviso.className = `banner-aviso banner-${tipo}`;
         const spinnerHtml = cargando ? `<span class="spinner" aria-hidden="true"></span>` : "";
         el.bannerAviso.innerHTML = `
@@ -897,12 +910,20 @@
             <button type="button" class="banner-cerrar" aria-label="Cerrar aviso">&times;</button>
         `;
         el.bannerAviso.querySelector(".banner-cerrar").addEventListener("click", () => {
+            el.bannerAviso.dataset.cargando = "false";
             el.bannerAviso.classList.add("oculto");
         });
     }
 
-    async function obtenerJson(url) {
-        const resp = await fetch(url);
+    function ocultarAvisoCargando() {
+        if (el.bannerAviso.dataset.cargando === "true") {
+            el.bannerAviso.dataset.cargando = "false";
+            el.bannerAviso.classList.add("oculto");
+        }
+    }
+
+    async function obtenerJson(url, options = {}) {
+        const resp = await fetch(url, options);
         if (!resp.ok) {
             let detalle = `HTTP ${resp.status}`;
             try {

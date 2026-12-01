@@ -82,6 +82,7 @@ class ServidorWebTest {
     void testEndpointEstadoInicial() throws Exception {
         HttpResponse<String> resp = get("/api/estado");
         assertEquals(200, resp.statusCode());
+        assertTrue(resp.headers().firstValue("Cache-Control").orElse("").contains("no-store"));
         JsonNode json = MAPPER.readTree(resp.body());
         assertTrue(json.has("actualizando"));
         assertTrue(json.has("ultimaActualizacion"));
